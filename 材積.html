@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海運材積數計算器 (Cuft / CBM)</title>
+    <style>
+        body {
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .dimensions {
+            display: flex;
+            gap: 10px;
+        }
+        .dimensions div {
+            flex: 1;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0369a1;
+        }
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f9ff;
+            border-left: 5px solid #0284c7;
+            border-radius: 6px;
+            display: none;
+        }
+        .result-item {
+            margin: 8px 0;
+            font-size: 15px;
+            color: #1e293b;
+        }
+        .highlight {
+            font-size: 18px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+        .note {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚢 海運材積數計算器</h2>
+    
+    <div class="form-group">
+        <label for="unit">尺寸單位</label>
+        <select id="unit">
+            <option value="cm">公分 (cm)</option>
+            <option value="inch">英吋 (inch)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>外箱尺寸 (長 × 寬 × 高)</label>
+        <div class="dimensions">
+            <div><input type="number" id="length" placeholder="長" min="0" step="0.1"></div>
+            <div><input type="number" id="width" placeholder="寬" min="0" step="0.1"></div>
+            <div><input type="number" id="height" placeholder="高" min="0" step="0.1"></div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="quantity">總箱數 (件)</label>
+        <input type="number" id="quantity" value="1" min="1" step="1">
+    </div>
+
+    <button onclick="calculateSea()">計算海運材積</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-item" id="singleCuft"></div>
+        <div class="result-item" id="totalCuft"></div>
+        <div class="result-item" id="totalCbm"></div>
+        <div class="result-item" id="chargeableCuft"></div>
+        <div class="note">※ 註：海運散貨 (LCL) 計費通常以「無條件進位至整數材」或「1 CBM 最低起運」計算，實際依報關行或貨代報價為準。</div>
+    </div>
+</div>
+
+<script>
+    function calculateSea() {
+        const unit = document.getElementById('unit').value;
+        const l = parseFloat(document.getElementById('length').value) || 0;
+        const w = parseFloat(document.getElementById('width').value) || 0;
+        const h = parseFloat(document.getElementById('height').value) || 0;
+        const qty = parseInt(document.getElementById('quantity').value) || 1;
+
+        if (l <= 0 || w <= 0 || h <= 0) {
+            alert("請輸入大於 0 的長、寬、高尺寸！");
+            return;
+        }
+
+        let singleCuftVal = 0;
+
+        if (unit === 'cm') {
+            // 公分計算：長*寬*高 / 28317 (或 * 0.000035315)
+            singleCuftVal = (l * w * h) / 28316.8466;
+        } else {
+            // 英吋計算：長*寬*高 / 1728
+            singleCuftVal = (l * w * h) / 1728;
+        }
+
+        const totalCuftVal = singleCuftVal * qty;
+        const totalCbmVal = totalCuftVal / 35.315;
+
+        document.getElementById('singleCuft').innerHTML = `單箱材數：<strong>${singleCuftVal.toFixed(2)}</strong> 材 (Cuft)`;
+        document.getElementById('totalCuft').innerHTML = `總材數 (實際)：<strong>${totalCuftVal.toFixed(2)}</strong> 材 (Cuft)`;
+        document.getElementById('totalCbm').innerHTML = `總立方公尺：<strong>${totalCbmVal.toFixed(3)}</strong> CBM`;
+        document.getElementById('chargeableCuft').innerHTML = `預估計費材數：<span class="highlight">${Math.ceil(totalCuftVal)} 材</span>`;
+
+        document.getElementById('resultBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
